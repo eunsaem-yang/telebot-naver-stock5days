@@ -8,12 +8,12 @@ import html
 import os
 import streamlit as st
 
-# Streamlit Community Cloud의 Secrets는 st.secrets로 들어오는데, stock_utils.py는 로컬 .env와
-# 동일하게 os.environ만 읽으므로 여기서 미리 os.environ에 반영해준다. 반드시 stock_utils import
-# 이전에 실행해야 한다 — stock_utils가 모듈 로드 시점에 환경변수를 읽기 때문이다.
+# Streamlit은 Secrets(st.secrets)의 맨 위 값을 앱이 시작될 때 os.environ에도 넣어 준다. 아래 다섯 줄은
+# stock_utils.py(로컬 .env와 똑같이 os.environ만 읽음)가 그 값을 확실히 보도록 한 번 더 챙기는 안전장치다.
+# stock_utils가 모듈 로드 시점에 환경변수를 읽으므로, 반드시 stock_utils import 이전에 둔다.
 try:
     # st.secrets.items(): Streamlit Cloud의 Secrets 설정을 (키, 값) 쌍으로 순회한다.
-    # os.environ.setdefault(key, value): 이미 그 이름의 환경변수가 있으면 그대로 두고,
+    # os.environ.setdefault(key, value): 이미 그 이름의 환경변수가 있으면(Streamlit이 넣어 둔 값 포함) 그대로 두고,
     # 없을 때만 새로 설정한다 — 이 시점엔 .env가 아직 안 읽혔다(.env는 아래 stock_utils import 때 읽힘).
     for key, value in st.secrets.items():
         os.environ.setdefault(key, str(value))
